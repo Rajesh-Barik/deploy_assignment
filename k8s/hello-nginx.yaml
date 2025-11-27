@@ -1,0 +1,42 @@
+data:
+  index.html: |
+    <html><body><h1>Hello World</h1><body></html>
+  
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hello
+  template:
+    metadata:
+      labels:
+        app: hello
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:alpine
+        volumeMounts:
+        - name: html
+          mountPatch: /user/share/nginx/html
+      volumes:
+      - name: html
+        configMap:
+          name: hello-index
+---
+apiVersion: v1
+kind: Service                   
+metadata:
+  name: hello-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: hello
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80                              
